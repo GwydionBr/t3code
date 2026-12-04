@@ -1908,6 +1908,7 @@ function OpenCommandPaletteDialog(props: {
     searchTerms: ["resources", "cpu", "memory", "ram", "disk", "load", "machines", "monitor"],
     title: gt`Open resources`,
     icon: <ActivityIcon className={ITEM_ICON_CLASS} />,
+    shortcutCommand: "resources.open",
     run: async () => {
       await navigate({ to: "/resources" });
     },
