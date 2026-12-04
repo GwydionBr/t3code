@@ -22496,5 +22496,24 @@
         "other": [["count"], " weitere warten außerhalb dieses Filters."]
       }
     ]
-  ]
+  ],
+  "dbddf02b5a65834e": "Ressourcen öffnen",
+  "d84b33a424c29e9e": "Überlastet",
+  "d146568288eb7756": "Wird langsamer",
+  "dee601a3789a764f": "Läuft rund",
+  "c4a13b49da1f8095": "Warte auf den ersten Messwert…",
+  "c3a639c0a79b189b": "Der Speicherplatz wird knapp.",
+  "6943fe13b949bbfb": [["cpus"], " · ", ["memory"], " Arbeitsspeicher"],
+  "8148db3308543581": "CPU",
+  "4e2d6dc3ac0d5fdf": ["von ", ["cpus"]],
+  "d4576c77c9001b28": "CPU in den letzten 5 Minuten",
+  "460377a13afbc648": "Arbeitsspeicher",
+  "1fb17cc578a26361": ["von ", ["total"]],
+  "147ad61740e91aad": "Arbeitsspeicher in den letzten 5 Minuten",
+  "d64c38430113042b": "Speicher",
+  "1c38479e725329ef": ["frei von ", ["total"]],
+  "b9d6733cf907cc78": "Ressourcen",
+  "d21b9ed2e0f2eb9f": "Live, letzte 5 Minuten",
+  "5660b58dc428e954": "Verbinde ein Environment, um seine Ressourcen zu sehen.",
+  "841cad15ee2276fc": "Ressourcen"
 }

@@ -23882,5 +23882,24 @@
         "other": ["Ещё ", ["count"], " ждут вне этого фильтра."]
       }
     ]
-  ]
+  ],
+  "dbddf02b5a65834e": "Open resources",
+  "d84b33a424c29e9e": "Overloaded",
+  "d146568288eb7756": "Slowing down",
+  "dee601a3789a764f": "Running smoothly",
+  "c4a13b49da1f8095": "Waiting for the first sample…",
+  "c3a639c0a79b189b": "Disk space is running low.",
+  "6943fe13b949bbfb": [["cpus"], " · ", ["memory"], " memory"],
+  "8148db3308543581": "CPU",
+  "4e2d6dc3ac0d5fdf": ["of ", ["cpus"]],
+  "d4576c77c9001b28": "CPU over the last 5 minutes",
+  "460377a13afbc648": "Memory",
+  "1fb17cc578a26361": ["of ", ["total"]],
+  "147ad61740e91aad": "Memory over the last 5 minutes",
+  "d64c38430113042b": "Disk",
+  "1c38479e725329ef": ["free of ", ["total"]],
+  "b9d6733cf907cc78": "Resources",
+  "d21b9ed2e0f2eb9f": "Live, last 5 minutes",
+  "5660b58dc428e954": "Connect an environment to see its resources.",
+  "841cad15ee2276fc": "Resources"
 }
