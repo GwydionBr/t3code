@@ -1729,6 +1729,13 @@ export function createServerEnvironmentAtoms<R, E>(
       execute: (input: EnvironmentRpcInput<typeof WS_METHODS.serverGetHostResources>) =>
         request(WS_METHODS.serverGetHostResources, input).pipe(Effect.timeout("5 seconds")),
     }),
+    /** Read once when a trend opens; older servers keep none and fail it. */
+    hostResourceHistory: createEnvironmentQueryAtomFamily(runtime, {
+      label: "environment-data:server:host-resource-history",
+      idleTtlMs: 0,
+      execute: (input: EnvironmentRpcInput<typeof WS_METHODS.serverGetHostResourceHistory>) =>
+        request(WS_METHODS.serverGetHostResourceHistory, input).pipe(Effect.timeout("5 seconds")),
+    }),
     processResourceHistory: createEnvironmentRpcQueryAtomFamily(runtime, {
       label: "environment-data:server:process-resource-history",
       tag: WS_METHODS.serverGetProcessResourceHistory,

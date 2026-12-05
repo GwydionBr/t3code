@@ -1,7 +1,7 @@
 import type { HostResourcesSnapshot } from "@t3tools/contracts";
 import { describe, expect, it } from "vite-plus/test";
 
-import { appendResourceHistory } from "./resourceHistory";
+import { appendResourceHistory, mergeResourceHistory } from "./resourceHistory";
 
 const snapshot = (
   sampledAt: number,
@@ -43,5 +43,35 @@ describe("appendResourceHistory", () => {
 
   it("keeps an unknown CPU share as a gap", () => {
     expect(appendResourceHistory([], snapshot(1, null))[0]?.cpu).toBeNull();
+  });
+});
+
+describe("mergeResourceHistory", () => {
+  it("puts the samples the server kept before those collected live", () => {
+    const live = appendResourceHistory(appendResourceHistory([], snapshot(3)), snapshot(4));
+    const merged = mergeResourceHistory(live, [snapshot(1, 0.1), snapshot(2), snapshot(3)]);
+    expect(merged).toEqual([
+      { sampledAt: 1, cpu: 10, memory: 75 },
+      { sampledAt: 2, cpu: 50, memory: 75 },
+      { sampledAt: 3, cpu: 50, memory: 75 },
+      { sampledAt: 4, cpu: 50, memory: 75 },
+    ]);
+  });
+
+  it("keeps only the newest points", () => {
+    const merged = mergeResourceHistory(
+      appendResourceHistory([], snapshot(5)),
+      [1, 2, 3, 4].map((at) => snapshot(at)),
+      3,
+    );
+    expect(merged.map((point) => point.sampledAt)).toEqual([3, 4, 5]);
+  });
+
+  it("goes on appending live samples after the server's", () => {
+    const merged = mergeResourceHistory([], [snapshot(1), snapshot(2)]);
+    expect(appendResourceHistory(merged, snapshot(3)).map((point) => point.sampledAt)).toEqual([
+      1, 2, 3,
+    ]);
+    expect(appendResourceHistory(merged, snapshot(2))).toBe(merged);
   });
 });
