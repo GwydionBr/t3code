@@ -1,3 +1,4 @@
+import { useAtomValue } from "@effect/atom-react";
 import {
   type HostPressureLevel,
   resolveEnvironmentMachineKind,
@@ -11,6 +12,7 @@ import { formatBytes } from "../../lib/formatBytes";
 import { type HostLoadTone, hostLoad } from "../../lib/hostLoad";
 import { cn } from "../../lib/utils";
 import { type EnvironmentPresentation, useEnvironments } from "../../state/environments";
+import { serverEnvironment } from "../../state/server";
 import { AppRouteModal, AppRouteModalClose } from "../AppRouteModal";
 import { connectionPhaseDotClassName } from "../ConnectionStatusDot";
 import { EnvironmentMachineIcon } from "../EnvironmentMachineIcon";
@@ -18,7 +20,12 @@ import { ScrollArea } from "../ui/scroll-area";
 import { Skeleton } from "../ui/skeleton";
 import { WorkspacePageContainer } from "../WorkspacePageContainer";
 import { ResourceSparkline } from "./ResourceSparkline";
-import { appendResourceHistory, type ResourceHistoryPoint } from "./resourceHistory";
+import {
+  appendResourceHistory,
+  mergeResourceHistory,
+  RESOURCE_HISTORY_WINDOW_MS,
+  type ResourceHistoryPoint,
+} from "./resourceHistory";
 
 const toneText = (tone: HostLoadTone) =>
   tone === "error" ? "text-error" : tone === "warning" ? "text-warning" : "text-foreground/60";
@@ -74,17 +81,35 @@ function Metric({
 function MachineCard({ environment }: { readonly environment: EnvironmentPresentation }) {
   const gt = useGT();
   const load = useLiveHostLoad(environment.environmentId);
-  // Collected while the page is open; servers keep no machine-wide history.
+  // The server's recent samples, read again on reconnect; older servers keep none.
+  const kept = useAtomValue(
+    serverEnvironment.hostResourceHistory({
+      environmentId: environment.environmentId,
+      input: { windowMs: RESOURCE_HISTORY_WINDOW_MS },
+    }),
+  );
+  const keptPoints = kept._tag === "Success" ? kept.value.points : null;
   const [history, setHistory] = useState<{
+    readonly kept: unknown;
     readonly last: unknown;
     readonly points: ReadonlyArray<ResourceHistoryPoint>;
-  }>({ last: null, points: [] });
-  if (load !== null && load.snapshot !== history.last) {
-    setHistory({
-      last: load.snapshot,
-      points: appendResourceHistory(history.points, load.snapshot),
-    });
+  }>({ kept: null, last: null, points: [] });
+  let nextHistory = history;
+  if (keptPoints !== null && keptPoints !== nextHistory.kept) {
+    nextHistory = {
+      ...nextHistory,
+      kept: keptPoints,
+      points: mergeResourceHistory(nextHistory.points, keptPoints),
+    };
   }
+  if (load !== null && load.snapshot !== nextHistory.last) {
+    nextHistory = {
+      ...nextHistory,
+      last: load.snapshot,
+      points: appendResourceHistory(nextHistory.points, load.snapshot),
+    };
+  }
+  if (nextHistory !== history) setHistory(nextHistory);
   const kind = resolveEnvironmentMachineKind(environment.serverConfig);
   const header = (detail: ReactNode, badge: ReactNode) => (
     <div className="flex items-center gap-3">
@@ -148,7 +173,7 @@ function MachineCard({ environment }: { readonly environment: EnvironmentPresent
           <ResourceSparkline
             label={gt`CPU over the last 5 minutes`}
             className={toneText(cpu.tone)}
-            points={history.points.map((point) => ({ at: point.sampledAt, value: point.cpu }))}
+            points={nextHistory.points.map((point) => ({ at: point.sampledAt, value: point.cpu }))}
           />
         </Metric>
         <Metric
@@ -159,7 +184,10 @@ function MachineCard({ environment }: { readonly environment: EnvironmentPresent
           <ResourceSparkline
             label={gt`Memory over the last 5 minutes`}
             className={toneText(memory.tone)}
-            points={history.points.map((point) => ({ at: point.sampledAt, value: point.memory }))}
+            points={nextHistory.points.map((point) => ({
+              at: point.sampledAt,
+              value: point.memory,
+            }))}
           />
         </Metric>
         <Metric

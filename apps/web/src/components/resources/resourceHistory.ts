@@ -1,9 +1,10 @@
-import type { HostResourcesSnapshot } from "@t3tools/contracts";
+import type { HostResourceHistoryPoint, HostResourcesSnapshot } from "@t3tools/contracts";
 
 import { hostLoadPercent } from "../../lib/hostLoad";
 
 /** Five minutes at the live query's five-second refresh. */
 export const RESOURCE_HISTORY_POINTS = 60;
+export const RESOURCE_HISTORY_WINDOW_MS = RESOURCE_HISTORY_POINTS * 5_000;
 
 export interface ResourceHistoryPoint {
   readonly sampledAt: number;
@@ -12,7 +13,7 @@ export interface ResourceHistoryPoint {
   readonly memory: number | null;
 }
 
-function resourceHistoryPoint(snapshot: HostResourcesSnapshot): ResourceHistoryPoint {
+function resourceHistoryPoint(snapshot: HostResourceHistoryPoint): ResourceHistoryPoint {
   return {
     sampledAt: snapshot.sampledAt,
     cpu: snapshot.cpuUtilization === null ? null : hostLoadPercent(snapshot.cpuUtilization),
@@ -39,4 +40,15 @@ export function appendResourceHistory(
   const point = resourceHistoryPoint(snapshot);
   if (last !== undefined && snapshot.sampledAt < last.sampledAt) return [point];
   return [...history.slice(Math.max(0, history.length + 1 - limit)), point];
+}
+
+/** Samples the server kept, merged with those collected live: by time, each once, newest last. */
+export function mergeResourceHistory(
+  history: ReadonlyArray<ResourceHistoryPoint>,
+  kept: ReadonlyArray<HostResourceHistoryPoint>,
+  limit = RESOURCE_HISTORY_POINTS,
+): ReadonlyArray<ResourceHistoryPoint> {
+  const byTime = new Map(kept.map((point) => [point.sampledAt, resourceHistoryPoint(point)]));
+  for (const point of history) byTime.set(point.sampledAt, point);
+  return [...byTime.values()].toSorted((a, b) => a.sampledAt - b.sampledAt).slice(-limit);
 }

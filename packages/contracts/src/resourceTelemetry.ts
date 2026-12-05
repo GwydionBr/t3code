@@ -104,6 +104,27 @@ export const HostResourcesSnapshot = Schema.Struct({
 });
 export type HostResourcesSnapshot = typeof HostResourcesSnapshot.Type;
 
+export const HostResourceHistoryInput = Schema.Struct({
+  windowMs: NonNegativeInt,
+});
+export type HostResourceHistoryInput = typeof HostResourceHistoryInput.Type;
+
+/** One sample of the snapshot, without what a trend does not need. */
+export const HostResourceHistoryPoint = Schema.Struct({
+  sampledAt: NonNegativeInt,
+  cpuUtilization: HostResourcesSnapshot.fields.cpuUtilization,
+  availableMemoryBytes: NonNegativeInt,
+  totalMemoryBytes: NonNegativeInt,
+});
+export type HostResourceHistoryPoint = typeof HostResourceHistoryPoint.Type;
+
+export const HostResourceHistory = Schema.Struct({
+  sampleIntervalMs: NonNegativeInt,
+  /** Oldest first. */
+  points: Schema.Array(HostResourceHistoryPoint),
+});
+export type HostResourceHistory = typeof HostResourceHistory.Type;
+
 export const ResourceTelemetryIoSemantics = Schema.Literals([
   "storage",
   "logical",

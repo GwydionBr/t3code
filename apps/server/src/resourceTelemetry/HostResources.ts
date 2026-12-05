@@ -319,6 +319,7 @@ export function heaviestAgents(
 }
 
 const CGROUP_ROOT = "/sys/fs/cgroup";
+export const SNAPSHOT_TTL_MS = 5_000;
 
 function cgroupNumber(text: string, pattern: RegExp): number | null {
   const value = pattern.exec(text)?.[1];
@@ -607,7 +608,8 @@ const make = Effect.fn("makeHostResources")(function* () {
     } satisfies HostPressure;
   });
 
-  const sample = Effect.fn("HostResources.sample")(function* () {
+  // Untraced: the host resource history reads it every few seconds while the server runs.
+  const sample = Effect.fnUntraced(function* () {
     const cgroup = yield* serverCgroup;
     const previousCpu = yield* readServerCpu(cgroup);
     yield* Effect.sleep("200 millis");
@@ -686,7 +688,7 @@ const make = Effect.fn("makeHostResources")(function* () {
   const cache = yield* Cache.make({
     capacity: 1,
     lookup: (_key: "host") => sample(),
-    timeToLive: "5 seconds",
+    timeToLive: SNAPSHOT_TTL_MS,
   });
   const pressure = yield* Stream.fromEffectSchedule(
     samplePressure(),
