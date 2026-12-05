@@ -63,6 +63,7 @@ import {
 import type { EnvironmentProject } from "@t3tools/client-runtime/state/shell";
 import { useLocation, useNavigate, useRouter } from "@tanstack/react-router";
 import {
+  ActivityIcon,
   ArrowLeftIcon,
   BugIcon,
   ChartNoAxesColumnIcon,
@@ -1898,6 +1899,18 @@ function OpenCommandPaletteDialog(props: {
     shortcutCommand: "usage.open",
     run: async () => {
       await navigate({ to: "/usage" });
+    },
+  });
+
+  actionItems.push({
+    kind: "action",
+    value: "action:resources",
+    searchTerms: ["resources", "cpu", "memory", "ram", "disk", "load", "machines", "monitor"],
+    title: gt`Open resources`,
+    icon: <ActivityIcon className={ITEM_ICON_CLASS} />,
+    shortcutCommand: "resources.open",
+    run: async () => {
+      await navigate({ to: "/resources" });
     },
   });
 

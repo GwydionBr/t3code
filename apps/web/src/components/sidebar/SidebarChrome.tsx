@@ -1,4 +1,11 @@
-import { ArrowLeftIcon, ArrowRightIcon, ChartNoAxesColumnIcon, SettingsIcon } from "lucide-react";
+import {
+  ActivityIcon,
+  ArrowLeftIcon,
+  ArrowRightIcon,
+  ChartNoAxesColumnIcon,
+  SettingsIcon,
+} from "lucide-react";
+import type { KeybindingCommand } from "@t3tools/contracts";
 import type { ReactNode } from "react";
 import { T, useGT } from "gt-react";
 import { memo } from "react";
@@ -206,11 +213,15 @@ function SidebarUtilityItem({
   icon,
   label,
   onClick,
+  shortcutCommand,
 }: {
   icon: ReactNode;
   label: string;
   onClick: () => void;
+  shortcutCommand?: KeybindingCommand;
 }) {
+  const keybindings = useAtomValue(primaryServerKeybindingsAtom);
+  const shortcutLabel = shortcutLabelForCommand(keybindings, shortcutCommand ?? null);
   return (
     <SidebarMenuItem className="shrink-0">
       <SharedTooltipTrigger
@@ -219,7 +230,12 @@ function SidebarUtilityItem({
             {icon}
           </SidebarMenuButton>
         }
-        label={label}
+        label={
+          <>
+            {label}
+            {shortcutLabel ? ` (${shortcutLabel})` : ""}
+          </>
+        }
       />
     </SidebarMenuItem>
   );
@@ -263,6 +279,11 @@ const SidebarUtilityMenu = memo(function SidebarUtilityMenu() {
     void navigate({ to: "/usage" });
   };
 
+  const handleResourcesClick = () => {
+    closeMobileSidebar();
+    void navigate({ to: "/resources" });
+  };
+
   const handleBackClick = () => {
     closeMobileSidebar();
     void navigateToMainApp();
@@ -304,6 +325,12 @@ const SidebarUtilityMenu = memo(function SidebarUtilityMenu() {
             icon={<ChartNoAxesColumnIcon />}
             label={gt`Usage`}
             onClick={handleUsageClick}
+          />
+          <SidebarUtilityItem
+            icon={<ActivityIcon />}
+            label={gt`Resources`}
+            onClick={handleResourcesClick}
+            shortcutCommand="resources.open"
           />
         </>
       )}

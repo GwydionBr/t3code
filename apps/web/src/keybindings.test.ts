@@ -693,6 +693,26 @@ describe("resolveShortcutCommand", () => {
     );
   });
 
+  it("opens Resources with mod+alt+r by default outside terminals", () => {
+    // macOS reports Option+R as "®", so the physical key decides.
+    const mac = event({ key: "®", code: "KeyR", metaKey: true, altKey: true });
+    const linux = event({ key: "r", code: "KeyR", ctrlKey: true, altKey: true });
+    assert.strictEqual(
+      resolveShortcutCommand(mac, DEFAULT_RESOLVED_KEYBINDINGS, { platform: "MacIntel" }),
+      "resources.open",
+    );
+    assert.strictEqual(
+      resolveShortcutCommand(linux, DEFAULT_RESOLVED_KEYBINDINGS, { platform: "Linux" }),
+      "resources.open",
+    );
+    assert.isNull(
+      resolveShortcutCommand(linux, DEFAULT_RESOLVED_KEYBINDINGS, {
+        platform: "Linux",
+        context: { terminalFocus: true },
+      }),
+    );
+  });
+
   it("uses terminal cycling shortcuts without changing bracket history shortcuts", () => {
     const back = event({ key: "[", code: "BracketLeft", metaKey: true });
     const forward = event({ key: "]", code: "BracketRight", ctrlKey: true });

@@ -65,3 +65,15 @@ it.effect("drops malformed resolved rule entries", () =>
     );
   }),
 );
+
+it.effect("keeps resolved rules for the Resources page command", () =>
+  Effect.gen(function* () {
+    const parsed = yield* decode(ResolvedKeybindingsConfig, [
+      { command: "resources.open", shortcut: { ...shortcut, key: "r", altKey: true } },
+    ]);
+    assert.deepEqual(
+      parsed.map((rule) => rule.command),
+      ["resources.open"],
+    );
+  }),
+);
